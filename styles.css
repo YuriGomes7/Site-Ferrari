@@ -4022,3 +4022,23 @@ body.login-open {
         max-height: calc(100vh - 30px);
     }
 }
+/* CORREÇÃO DEFINITIVA DA CAMADA DO LOGIN */
+.login-page {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.login-page.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+body.login-open {
+    overflow: hidden !important;
+}
