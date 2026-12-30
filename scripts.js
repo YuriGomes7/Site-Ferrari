@@ -1,3 +1,4 @@
+
 // =====================================================
 // INTRODUÇÃO
 // =====================================================
@@ -10,7 +11,7 @@ const prevButton = document.getElementById('prev');
 const nextButton = document.getElementById('next');
 const container = document.querySelector('.container');
 
-const items = container ? container.querySelectorAll('.list .item') : [];
+const items = container ? Array.from(container.querySelectorAll('.list .item')) : [];
 const indicator = document.querySelector('.indicators');
 const dots = indicator ? indicator.querySelectorAll('ul li') : [];
 const number = indicator ? indicator.querySelector('.number') : null;
@@ -20,7 +21,7 @@ let photoInterval = null;
 
 let active = 0;
 const firstPosition = 0;
-const lastPosition = items.length - 1;
+const lastPosition = Math.max(0, items.length - 1);
 
 const colors = [
     '#7e2525',
@@ -47,7 +48,9 @@ function finishIntro() {
     document.body.classList.add('site-ready');
 
     setTimeout(() => {
-        intro.remove();
+        if (intro.isConnected) {
+            intro.remove();
+        }
     }, 1300);
 }
 
@@ -92,6 +95,7 @@ function showPhoto() {
 
 function startPhotoSlideshow() {
     clearInterval(photoInterval);
+    photoInterval = null;
 
     if (!items[active]) return;
 
@@ -115,12 +119,11 @@ function updateSlider() {
     if (!container || items.length === 0) return;
 
     clearInterval(photoInterval);
+    photoInterval = null;
 
-    const itemOld = container.querySelector('.list .item.active');
-
-    if (itemOld) {
-        itemOld.classList.remove('active');
-    }
+    items.forEach((item) => {
+        item.classList.remove('active');
+    });
 
     items[active].classList.add('active');
 
@@ -141,23 +144,38 @@ function updateSlider() {
         colors[active] || '#7e2525'
     );
 
+    // CONTROLE AUTOMÁTICO DOS VÍDEOS
     items.forEach((item, index) => {
-        const video = item.querySelector('.car-video');
+        const video = item.querySelector('.car-video, .luce-video');
 
         if (!video) return;
 
         if (index === active) {
-            video.muted = true;
 
-            if (video.dataset.audio === 'true') {
+            // FERRARI LUCE: TENTAR REPRODUZIR COM SOM
+            if (video.classList.contains('luce-video')) {
+                video.muted = false;
                 video.volume = 1;
+            } else {
+                // OUTROS VÍDEOS PERMANECEM SEM SOM
+                video.muted = true;
             }
 
-            video.play().catch(() => {});
+            video.play().catch((error) => {
+                console.warn(
+                    'O navegador bloqueou a reprodução automática do vídeo:',
+                    error
+                );
+            });
+
         } else {
+            // AO SAIR DO SLIDE, PAUSAR E SILENCIAR
             video.pause();
-            video.currentTime = 0;
             video.muted = true;
+
+            try {
+                video.currentTime = 0;
+            } catch (error) {}
         }
     });
 
@@ -194,16 +212,25 @@ if (prevButton) {
     prevButton.addEventListener('click', previousSlide);
 }
 
+
+// CONTROLE MANUAL DE SEGURANÇA DO ÁUDIO DOS VÍDEOS
 items.forEach((item) => {
-    const video = item.querySelector('.car-video');
+    const video = item.querySelector('.car-video, .luce-video');
 
-    if (video && video.dataset.audio === 'true') {
-        video.addEventListener('click', () => {
-            if (item !== items[active]) return;
+    if (!video) return;
 
-            video.muted = !video.muted;
+    video.addEventListener('click', () => {
+        if (item !== items[active]) return;
+
+        video.muted = !video.muted;
+        video.volume = 1;
+
+        if (!video.paused) return;
+
+        video.play().catch((error) => {
+            console.warn('Não foi possível reproduzir o vídeo:', error);
         });
-    }
+    });
 });
 
 const luceVideo = document.querySelector('.luce-video');
@@ -263,15 +290,15 @@ const vehicles = {
             ['Ano', '2022']
         ],
         images: [
-            './Imagem/Ferrari F8 Tributo carro.png',
-            './Imagem/Ferrari F8 Tributo farol.png',
-            './Imagem/Ferrari F8 Tributo painel 2.png',
-            './Imagem/Ferrari F8 Tributo painel.jpg',
-            './Imagem/Ferrari F8 Tributo painel.png',
-            './Imagem/Ferrari F8 Tributo pneu.png',
-            './Imagem/Ferrari F8 Tributo porta.png'
+            './Ferrari%20F8%20Tributo%20carro.png',
+            './Ferrari%20F8%20Tributo%20farol.png',
+            './Ferrari%20F8%20Tributo%20painel%202.png',
+            './Ferrari%20F8%20Tributo%20painel.jpg',
+            './Ferrari%20F8%20Tributo%20painel.png',
+            './Ferrari%20F8%20Tributo%20pneu.png',
+            './Ferrari%20F8%20Tributo%20porta.png'
         ],
-        video: './Imagem/video_melhorado_720p.mp4',
+        video: './video_melhorado_720p.mp4',
         videoTitle: 'F8 TRIBUTO — A PERFORMANCE QUE TRANSFORMA CADA TRAJETO EM UMA EXPERIÊNCIA EXTRAORDINÁRIA.'
     },
 
@@ -291,14 +318,14 @@ const vehicles = {
             ['Ano', '2024']
         ],
         images: [
-            './Imagem/Ferrari 296 GTB Carro.jpg',
-            './Imagem/Ferrari 296 GTB frente.jpg',
-            './Imagem/Ferrari 296 GTB lateral.jpg',
-            './Imagem/Ferrari 296 GTB painel.jpg',
-            './Imagem/Ferrari 296 GTB traseira.jpg',
-            './Imagem/Ferrari 296 GTB volante.jpg'
+            './Ferrari%20296%20GTB%20Carro.jpg',
+            './Ferrari%20296%20GTB%20frente.jpg',
+            './Ferrari%20296%20GTB%20lateral.jpg',
+            './Ferrari%20296%20GTB%20painel.jpg',
+            './Ferrari%20296%20GTB%20traseira.jpg',
+            './Ferrari%20296%20GTB%20volante.jpg'
         ],
-        video: './Imagem/videoplayback%20(1).mp4',
+        video: './videoplayback%20(1).mp4',
         videoTitle: 'ENGENHARIA DE PRECISÃO. DESEMPENHO QUE REDEFINE OS LIMITES.'
     },
 
@@ -319,14 +346,14 @@ const vehicles = {
             ['Ano', '2024']
         ],
         images: [
-            './Imagem/Ferrari Roma Spider carro fora.png',
-            './Imagem/Ferrari Roma Spider frente.png',
-            './Imagem/Ferrari Roma Spider painel 3.png',
-            './Imagem/Ferrari Roma Spider painel 4.png',
-            './Imagem/Ferrari Roma Spider roda.png',
-            './Imagem/Ferrari Roma Spider teto solar.png'
+            './Ferrari%20Roma%20Spider%20carro%20fora.png',
+            './Ferrari%20Roma%20Spider%20frente.png',
+            './Ferrari%20Roma%20Spider%20painel%203.png',
+            './Ferrari%20Roma%20Spider%20painel%204.png',
+            './Ferrari%20Roma%20Spider%20roda.png',
+            './Ferrari%20Roma%20Spider%20teto%20solar.png'
         ],
-        video: './Imagem/videoplayback%20(2).mp4',
+        video: './videoplayback%20(2).mp4',
         videoTitle: 'FERRARI ROMA SPIDER — A ELEGÂNCIA ITALIANA EM SUA FORMA MAIS PURA.'
     }
 };
@@ -356,6 +383,7 @@ function openVehicle(vehicleId) {
     currentVehicleImageIndex = 0;
 
     clearInterval(photoInterval);
+    photoInterval = null;
 
     vehicleContent.innerHTML = `
         <div class="vehicle-detail-heading">
@@ -467,6 +495,14 @@ function openVehicle(vehicleId) {
         thumbnail.addEventListener('click', () => {
             const index = Number(thumbnail.dataset.imageIndex);
 
+            if (
+                !Number.isInteger(index) ||
+                index < 0 ||
+                index >= currentVehicleImages.length
+            ) {
+                return;
+            }
+
             currentVehicleImageIndex = index;
             updateVehicleImage();
         });
@@ -484,19 +520,21 @@ function openVehicle(vehicleId) {
 function closeVehiclePage() {
     if (!vehiclePage || !vehicleContent) return;
 
-    const vehicleVideo = vehicleContent.querySelector('.vehicle-video video');
-
-    if (vehicleVideo) {
-        vehicleVideo.pause();
-    }
+    vehicleContent.querySelectorAll('video').forEach((video) => {
+        video.pause();
+    });
 
     vehiclePage.classList.remove('open');
     vehiclePage.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('vehicle-open');
+
+    if (lightbox && lightbox.classList.contains('open')) {
+        closeLightbox();
+    }
 }
 
 function openLightbox(imageSrc) {
-    if (!lightbox || !lightboxImage) return;
+    if (!lightbox || !lightboxImage || !imageSrc) return;
 
     lightboxImage.src = imageSrc;
     lightbox.classList.add('open');
@@ -517,7 +555,13 @@ function updateVehicleImage() {
     const mainImage = document.getElementById('vehicle-main-image');
     const thumbnails = vehicleContent.querySelectorAll('[data-image-index]');
 
-    if (!mainImage || currentVehicleImages.length === 0) return;
+    if (
+        !mainImage ||
+        currentVehicleImages.length === 0 ||
+        !currentVehicleImages[currentVehicleImageIndex]
+    ) {
+        return;
+    }
 
     mainImage.src = currentVehicleImages[currentVehicleImageIndex];
 
@@ -575,84 +619,32 @@ let activeReviewFilter = 'all';
 const reviewFilterButtons = document.querySelectorAll('.review-filter-button');
 
 const reviewNames = [
-    'Gabriel Martins',
-    'Lucas Ferreira',
-    'Rafael Oliveira',
-    'Matheus Costa',
-    'Bruno Almeida',
-    'Felipe Rodrigues',
-    'Gustavo Santos',
-    'Leonardo Carvalho',
-    'Pedro Henrique Lima',
-    'Vinicius Moreira',
-    'André Ribeiro',
-    'Thiago Nascimento',
-    'Eduardo Gomes',
-    'Daniel Barbosa',
-    'Rodrigo Cardoso',
-    'Marcelo Teixeira',
-    'Fernando Mendes',
-    'Caio Araújo',
-    'Igor Monteiro',
-    'Samuel Correia',
-    'João Pedro Silva',
-    'Arthur Fernandes',
-    'Enzo Martins',
-    'Davi Pereira',
-    'Henrique Castro',
-    'Murilo Batista',
-    'Diego Vieira',
-    'Alexandre Lopes',
-    'Ricardo Dias',
-    'Vitor Hugo Rocha',
-    'Carlos Eduardo Melo',
-    'Renato Freitas',
-    'Guilherme Campos',
-    'Otávio Moreira',
-    'Luiz Felipe Barros',
-    'Antônio Ribeiro',
-    'César Augusto Pinto',
-    'Fábio Macedo',
-    'Roberto Cavalcante',
-    'Leandro Duarte',
-    'Mariana Souza',
-    'Camila Oliveira',
-    'Juliana Martins',
-    'Beatriz Ferreira',
-    'Larissa Costa',
-    'Isabela Almeida',
-    'Amanda Rodrigues',
-    'Carolina Santos',
-    'Fernanda Carvalho',
-    'Gabriela Lima',
-    'Letícia Moreira',
-    'Bruna Ribeiro',
-    'Natália Gomes',
-    'Aline Barbosa',
-    'Priscila Cardoso',
-    'Vanessa Teixeira',
-    'Mariana Mendes',
-    'Júlia Araújo',
-    'Bianca Monteiro',
-    'Sofia Correia',
-    'Ana Clara Silva',
-    'Luana Fernandes',
-    'Manuela Pereira',
-    'Clara Castro',
-    'Isadora Batista',
-    'Vitória Vieira',
-    'Débora Lopes',
-    'Renata Dias',
-    'Patrícia Rocha',
-    'Elisa Melo',
-    'Michele Freitas',
-    'Tatiane Campos',
-    'Nicole Barros',
-    'Alice Pinto',
-    'Cecília Macedo',
-    'Laura Cavalcante',
-    'Eduarda Duarte',
-    'Melissa Nascimento',
+    'Gabriel Martins', 'Lucas Ferreira', 'Rafael Oliveira',
+    'Matheus Costa', 'Bruno Almeida', 'Felipe Rodrigues',
+    'Gustavo Santos', 'Leonardo Carvalho', 'Pedro Henrique Lima',
+    'Vinicius Moreira', 'André Ribeiro', 'Thiago Nascimento',
+    'Eduardo Gomes', 'Daniel Barbosa', 'Rodrigo Cardoso',
+    'Marcelo Teixeira', 'Fernando Mendes', 'Caio Araújo',
+    'Igor Monteiro', 'Samuel Correia', 'João Pedro Silva',
+    'Arthur Fernandes', 'Enzo Martins', 'Davi Pereira',
+    'Henrique Castro', 'Murilo Batista', 'Diego Vieira',
+    'Alexandre Lopes', 'Ricardo Dias', 'Vitor Hugo Rocha',
+    'Carlos Eduardo Melo', 'Renato Freitas', 'Guilherme Campos',
+    'Otávio Moreira', 'Luiz Felipe Barros', 'Antônio Ribeiro',
+    'César Augusto Pinto', 'Fábio Macedo', 'Roberto Cavalcante',
+    'Leandro Duarte', 'Mariana Souza', 'Camila Oliveira',
+    'Juliana Martins', 'Beatriz Ferreira', 'Larissa Costa',
+    'Isabela Almeida', 'Amanda Rodrigues', 'Carolina Santos',
+    'Fernanda Carvalho', 'Gabriela Lima', 'Letícia Moreira',
+    'Bruna Ribeiro', 'Natália Gomes', 'Aline Barbosa',
+    'Priscila Cardoso', 'Vanessa Teixeira', 'Mariana Mendes',
+    'Júlia Araújo', 'Bianca Monteiro', 'Sofia Correia',
+    'Ana Clara Silva', 'Luana Fernandes', 'Manuela Pereira',
+    'Clara Castro', 'Isadora Batista', 'Vitória Vieira',
+    'Débora Lopes', 'Renata Dias', 'Patrícia Rocha',
+    'Elisa Melo', 'Michele Freitas', 'Tatiane Campos',
+    'Nicole Barros', 'Alice Pinto', 'Cecília Macedo',
+    'Laura Cavalcante', 'Eduarda Duarte', 'Melissa Nascimento',
     'Rebeca Castro'
 ];
 
@@ -858,46 +850,93 @@ renderReviews();
 
 
 // =====================================================
-// MEMORIAL FERRARI
+// MEMORIAL FERRARI — MÚSICA AUTOMÁTICA
 // =====================================================
 
 const tributesPage = document.getElementById('tributes-page');
 const openTributesButton = document.getElementById('open-tributes');
 const closeTributesButton = document.getElementById('close-tributes');
 
-const tributeVideos = document.querySelectorAll('.tribute-moment-video');
+const tributeMusic = new Audio(
+    'https://yurigomes7.github.io/Site-Ferrari-1/musica-homenagem.mp3'
+);
 
-// Guarda se o visitante já interagiu com a página.
-let tributeAudioUnlocked = false;
+tributeMusic.loop = true;
+tributeMusic.volume = 0.35;
+tributeMusic.preload = 'auto';
 
-// Tenta iniciar os vídeos com áudio.
-function playTributeVideos() {
+const musicButton = document.createElement('button');
+
+musicButton.type = 'button';
+musicButton.className = 'tribute-music-button';
+musicButton.textContent = '♫ PAUSAR MÚSICA';
+musicButton.setAttribute('aria-label', 'Pausar música da homenagem');
+
+if (tributesPage) {
+    tributesPage.appendChild(musicButton);
+}
+
+function updateMusicButton() {
+    if (!musicButton) return;
+
+    const playing = !tributeMusic.paused;
+
+    musicButton.textContent = playing
+        ? '♫ PAUSAR MÚSICA'
+        : '♫ ATIVAR MÚSICA';
+
+    musicButton.classList.toggle('is-playing', playing);
+
+    musicButton.setAttribute(
+        'aria-label',
+        playing ? 'Pausar música da homenagem' : 'Ativar música da homenagem'
+    );
+}
+
+// TENTAR INICIAR A MÚSICA AUTOMATICAMENTE
+function startTributeMusic() {
     if (!tributesPage || !tributesPage.classList.contains('open')) return;
 
-    tributeVideos.forEach((video) => {
-        video.volume = 1;
+    if (!tributeMusic.paused) {
+        updateMusicButton();
+        return;
+    }
 
-        // O áudio só será liberado se o navegador permitir.
-        video.muted = !tributeAudioUnlocked;
+    tributeMusic.play()
+        .then(() => {
+            updateMusicButton();
+        })
+        .catch((error) => {
+            console.warn(
+                'O navegador bloqueou a reprodução automática da música:',
+                error
+            );
 
-        const playPromise = video.play();
+            updateMusicButton();
+        });
+}
 
-        if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
-                // O navegador pode bloquear o áudio automático.
-            });
+// BOTÃO OPCIONAL PARA PAUSAR OU RETOMAR
+if (musicButton) {
+    musicButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (tributeMusic.paused) {
+            startTributeMusic();
+        } else {
+            tributeMusic.pause();
+            updateMusicButton();
         }
     });
 }
 
-// Para os vídeos ao sair da página de homenagens.
-function pauseTributeVideos() {
-    tributeVideos.forEach((video) => {
-        video.pause();
-    });
+function stopTributeMusic() {
+    tributeMusic.pause();
+    tributeMusic.currentTime = 0;
+    updateMusicButton();
 }
 
-// Abre a página de homenagens.
 function openTributes() {
     if (!tributesPage) return;
 
@@ -913,11 +952,10 @@ function openTributes() {
 
     tributesPage.scrollTop = 0;
 
-    // Inicia os vídeos assim que a página de homenagens abre.
-    playTributeVideos();
+    // COMEÇA A MÚSICA ASSIM QUE A HOMENAGEM ABRE
+    startTributeMusic();
 }
 
-// Fecha a página de homenagens.
 function closeTributes() {
     if (!tributesPage) return;
 
@@ -925,90 +963,158 @@ function closeTributes() {
     tributesPage.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('tributes-open');
 
-    pauseTributeVideos();
+    stopTributeMusic();
 }
 
-// Botão para abrir homenagens.
 if (openTributesButton) {
-    openTributesButton.addEventListener('click', () => {
-        // O clique no botão é uma interação do visitante.
-        tributeAudioUnlocked = true;
-
-        openTributes();
-    });
+    openTributesButton.addEventListener('click', openTributes);
 }
 
-// Botão para fechar homenagens.
 if (closeTributesButton) {
     closeTributesButton.addEventListener('click', closeTributes);
 }
 
-// Se o visitante interagir com a página enquanto as homenagens
-// estiverem abertas, tenta liberar o áudio dos vídeos.
-document.addEventListener('click', () => {
-    if (!tributesPage || !tributesPage.classList.contains('open')) return;
 
-    tributeAudioUnlocked = true;
-    playTributeVideos();
-});
+// =====================================================
+// LIBERAÇÃO DE ÁUDIO NA PRIMEIRA INTERAÇÃO
+// =====================================================
+
+// Se o navegador bloquear o som automático,
+// uma interação do visitante permite tentar novamente.
+
+function retryActiveAudio() {
+
+    // TENTAR NOVAMENTE A MÚSICA DO MEMORIAL
+    if (
+        tributesPage &&
+        tributesPage.classList.contains('open') &&
+        tributeMusic.paused
+    ) {
+        startTributeMusic();
+    }
+
+    // TENTAR NOVAMENTE O ÁUDIO DA LUCE
+    if (items[active]) {
+        const video = items[active].querySelector('.luce-video');
+
+        if (video && video.paused) {
+            video.muted = false;
+            video.volume = 1;
+
+            video.play().catch((error) => {
+                console.warn('Não foi possível liberar o áudio da Luce:', error);
+            });
+        }
+    }
+}
+
+document.addEventListener('pointerdown', retryActiveAudio, true);
+document.addEventListener('keydown', retryActiveAudio, true);
+document.addEventListener('touchstart', retryActiveAudio, true);
 
 
 // =====================================================
 // VÍDEOS DO MEMORIAL — LOOP DOS ÚLTIMOS 60 SEGUNDOS
 // =====================================================
 
-tributeVideos.forEach((video) => {
-    const tailSeconds = Number(video.dataset.tailSeconds) || 60;
+(() => {
+    const tributeVideos = document.querySelectorAll('.tribute-moment-video');
 
-    let clipStart = 0;
-    let configured = false;
-    let seekingToStart = false;
+    tributeVideos.forEach((video) => {
+        const tailSeconds = Number(video.dataset.tailSeconds) || 60;
 
-    const configureVideo = () => {
-        if (configured) return;
+        let clipStart = 0;
+        let configured = false;
+        let seekingToStart = false;
+        let playbackRequested = false;
 
-        if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+        const playVideo = () => {
+            if (!configured || seekingToStart || playbackRequested) return;
 
-        configured = true;
-        clipStart = Math.max(0, video.duration - tailSeconds);
+            video.muted = true;
+            playbackRequested = true;
 
-        seekingToStart = true;
-        video.currentTime = clipStart;
-    };
+            const playPromise = video.play();
 
-    video.addEventListener('loadedmetadata', configureVideo);
-    video.addEventListener('durationchange', configureVideo);
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    playbackRequested = false;
+                });
+            }
+        };
 
-    video.addEventListener('timeupdate', () => {
-        if (!configured || seekingToStart) return;
+        const configureVideo = () => {
+            if (configured) return;
+            if (!Number.isFinite(video.duration) || video.duration <= 0) return;
 
-        if (video.currentTime >= video.duration - 0.20) {
+            configured = true;
+            clipStart = Math.max(0, video.duration - tailSeconds);
+
             seekingToStart = true;
-            video.currentTime = clipStart;
+
+            try {
+                video.currentTime = clipStart;
+            } catch (error) {
+                seekingToStart = false;
+                playVideo();
+            }
+        };
+
+        video.addEventListener('loadedmetadata', configureVideo);
+        video.addEventListener('durationchange', configureVideo);
+
+        video.addEventListener('timeupdate', () => {
+            if (!configured || seekingToStart) return;
+
+            if (video.currentTime >= video.duration - 0.20) {
+                seekingToStart = true;
+                playbackRequested = false;
+
+                try {
+                    video.currentTime = clipStart;
+                } catch (error) {
+                    seekingToStart = false;
+                }
+            }
+        });
+
+        video.addEventListener('seeked', () => {
+            if (!seekingToStart) return;
+
+            seekingToStart = false;
+            playVideo();
+        });
+
+        video.addEventListener('ended', () => {
+            if (!configured) return;
+
+            seekingToStart = true;
+            playbackRequested = false;
+
+            try {
+                video.currentTime = clipStart;
+            } catch (error) {
+                seekingToStart = false;
+            }
+        });
+
+        video.addEventListener('canplay', () => {
+            playVideo();
+        });
+
+        video.addEventListener('pause', () => {
+            playbackRequested = false;
+        });
+
+        if (video.readyState >= 1) {
+            configureVideo();
+        }
+
+        if (configured && !seekingToStart) {
+            playVideo();
         }
     });
-
-    video.addEventListener('seeked', () => {
-        if (!seekingToStart) return;
-
-        seekingToStart = false;
-
-        if (tributesPage && tributesPage.classList.contains('open')) {
-            playTributeVideos();
-        }
-    });
-
-    video.addEventListener('ended', () => {
-        if (!configured) return;
-
-        seekingToStart = true;
-        video.currentTime = clipStart;
-    });
-
-    if (video.readyState >= 1) {
-        configureVideo();
-    }
-});
+})();
 
 
 // =====================================================
@@ -1131,10 +1237,20 @@ if (contactForm) {
 
         if (!contactForm.reportValidity()) return;
 
-        const name = contactForm.elements.name.value.trim();
-        const phone = contactForm.elements.phone.value.trim();
-        const vehicle = contactForm.elements.vehicle.value;
-        const message = contactForm.elements.message.value.trim();
+        const nameField = contactForm.elements.namedItem('name');
+        const phoneField = contactForm.elements.namedItem('phone');
+        const vehicleField = contactForm.elements.namedItem('vehicle');
+        const messageField = contactForm.elements.namedItem('message');
+
+        if (!nameField || !phoneField || !vehicleField || !messageField) {
+            console.error('Verifique os campos do formulário de contato no HTML.');
+            return;
+        }
+
+        const name = nameField.value.trim();
+        const phone = phoneField.value.trim();
+        const vehicle = vehicleField.value;
+        const message = messageField.value.trim();
 
         const whatsappMessage = [
             'Olá! Vim pelo site Yuri Gomes.',
@@ -1156,120 +1272,7 @@ if (contactForm) {
 
 
 // =====================================================
-// INICIALIZAÇÃO
+// INICIALIZAÇÃO DO SITE
 // =====================================================
 
 updateSlider();
-
-
-// =====================================================
-// SISTEMA DE ABERTURA DA TELA DE LOGIN
-// =====================================================
-
-const loginPage = document.getElementById('login-page');
-const openLoginButton = document.getElementById('open-login');
-const closeLoginButton = document.getElementById('close-login');
-const loginForm = document.getElementById('login-form');
-
-function openLogin() {
-    if (!loginPage) return;
-
-    // Fecha outras telas antes de abrir o login.
-    if (contactPage && contactPage.classList.contains('is-open')) {
-        closeContact();
-    }
-
-    if (tributesPage && tributesPage.classList.contains('open')) {
-        closeTributes();
-    }
-
-    if (vehiclePage && vehiclePage.classList.contains('open')) {
-        closeVehiclePage();
-    }
-
-    if (lightbox && lightbox.classList.contains('open')) {
-        closeLightbox();
-    }
-
-    // Fecha o menu de carros.
-    const carsDetails = document.getElementById('cars-details');
-
-    if (carsDetails) {
-        carsDetails.open = false;
-    }
-
-    loginPage.classList.add('open');
-    loginPage.setAttribute('aria-hidden', 'false');
-
-    document.body.classList.add('login-open');
-
-    if (openLoginButton) {
-        openLoginButton.setAttribute('aria-expanded', 'true');
-    }
-
-    const emailInput = document.getElementById('login-email');
-
-    if (emailInput) {
-        setTimeout(() => emailInput.focus(), 200);
-    }
-}
-
-function closeLogin() {
-    if (!loginPage) return;
-
-    loginPage.classList.remove('open');
-    loginPage.setAttribute('aria-hidden', 'true');
-
-    document.body.classList.remove('login-open');
-
-    if (openLoginButton) {
-        openLoginButton.setAttribute('aria-expanded', 'false');
-        openLoginButton.focus();
-    }
-}
-
-// Abre pelo botão Entrar.
-if (openLoginButton) {
-    openLoginButton.addEventListener('click', openLogin);
-}
-
-// Fecha pelo botão X.
-if (closeLoginButton) {
-    closeLoginButton.addEventListener('click', closeLogin);
-}
-
-// Fecha ao clicar fora do cartão.
-if (loginPage) {
-    loginPage.addEventListener('click', (event) => {
-        if (event.target === loginPage) {
-            closeLogin();
-        }
-    });
-}
-
-// Fecha apertando ESC.
-document.addEventListener('keydown', (event) => {
-    if (
-        event.key === 'Escape' &&
-        loginPage &&
-        loginPage.classList.contains('open')
-    ) {
-        closeLogin();
-    }
-});
-
-// Formulário demonstrativo.
-if (loginForm) {
-    loginForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-
-        if (!loginForm.reportValidity()) return;
-
-        const message = document.getElementById('login-message');
-
-        if (message) {
-            message.textContent =
-                'A tela está pronta. O acesso precisa ser conectado a um sistema de autenticação.';
-        }
-    });
-}
