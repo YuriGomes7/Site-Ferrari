@@ -16,7 +16,6 @@
 
     <title>Yuri Gomes | Experiência Automotiva</title>
 
-    <!-- CORREÇÃO DA CAMADA DO LOGIN -->
     <style>
         .login-page {
             position: fixed !important;
@@ -168,12 +167,7 @@
                     <button class="nav-tribute-button" type="button" id="open-tributes">Homenagens</button>
                 </li>
 
-                <li>
-                    <button class="nav-contact-button" type="button" id="open-contact" aria-expanded="false">
-                        Fale Conosco
-                    </button>
-                </li>
-
+                <!-- BOTÃO ENTRAR AO LADO DE HOMENAGENS -->
                 <li>
                     <button
                         class="nav-login-button"
@@ -182,6 +176,12 @@
                         aria-controls="login-page"
                         aria-expanded="false">
                         Entrar
+                    </button>
+                </li>
+
+                <li>
+                    <button class="nav-contact-button" type="button" id="open-contact" aria-expanded="false">
+                        Fale Conosco
                     </button>
                 </li>
 
@@ -615,24 +615,12 @@
 
                         <label>
                             Nome
-                            <input
-                                type="text"
-                                name="name"
-                                placeholder="Seu nome"
-                                autocomplete="name"
-                                required
-                            >
+                            <input type="text" name="name" placeholder="Seu nome" autocomplete="name" required>
                         </label>
 
                         <label>
                             Telefone
-                            <input
-                                type="tel"
-                                name="phone"
-                                placeholder="(11) 99999-9999"
-                                autocomplete="tel"
-                                required
-                            >
+                            <input type="tel" name="phone" placeholder="(11) 99999-9999" autocomplete="tel" required>
                         </label>
 
                     </div>
@@ -653,12 +641,7 @@
                     <label>
                         Mensagem
 
-                        <textarea
-                            name="message"
-                            rows="5"
-                            placeholder="Escreva como podemos ajudar..."
-                            required
-                        ></textarea>
+                        <textarea name="message" rows="5" placeholder="Escreva como podemos ajudar..." required></textarea>
                     </label>
 
                     <button type="submit" class="contact-submit">
@@ -732,7 +715,6 @@
 
     </section>
 
-    <!-- JAVASCRIPT -->
     <script src="./scripts.js"></script>
 
 </body>
