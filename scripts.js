@@ -1160,3 +1160,55 @@ if (contactForm) {
 // =====================================================
 
 updateSlider();
+
+// =====================================================
+// SISTEMA DE ABERTURA DA TELA DE LOGIN
+// =====================================================
+
+const loginPage = document.getElementById('login-page');
+const openLoginButton = document.getElementById('open-login');
+const closeLoginButton = document.getElementById('close-login');
+const loginForm = document.getElementById('login-form');
+
+function openLogin() {
+    if (!loginPage) return;
+
+    loginPage.classList.add('open');
+    loginPage.setAttribute('aria-hidden', 'false');
+}
+
+function closeLogin() {
+    if (!loginPage) return;
+
+    loginPage.classList.remove('open');
+    loginPage.setAttribute('aria-hidden', 'true');
+}
+
+if (openLoginButton) {
+    openLoginButton.addEventListener('click', openLogin);
+}
+
+if (closeLoginButton) {
+    closeLoginButton.addEventListener('click', closeLogin);
+}
+
+if (loginPage) {
+    loginPage.addEventListener('click', (event) => {
+        if (event.target === loginPage) {
+            closeLogin();
+        }
+    });
+}
+
+if (loginForm) {
+    loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const message = document.getElementById('login-message');
+
+        if (message) {
+            message.textContent =
+                'A tela está pronta. O acesso precisa ser conectado a um sistema de autenticação.';
+        }
+    });
+}
