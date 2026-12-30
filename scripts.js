@@ -1161,6 +1161,7 @@ if (contactForm) {
 
 updateSlider();
 
+
 // =====================================================
 // SISTEMA DE ABERTURA DA TELA DE LOGIN
 // =====================================================
@@ -1173,8 +1174,44 @@ const loginForm = document.getElementById('login-form');
 function openLogin() {
     if (!loginPage) return;
 
+    // Fecha outras telas antes de abrir o login.
+    if (contactPage && contactPage.classList.contains('is-open')) {
+        closeContact();
+    }
+
+    if (tributesPage && tributesPage.classList.contains('open')) {
+        closeTributes();
+    }
+
+    if (vehiclePage && vehiclePage.classList.contains('open')) {
+        closeVehiclePage();
+    }
+
+    if (lightbox && lightbox.classList.contains('open')) {
+        closeLightbox();
+    }
+
+    // Fecha o menu de carros.
+    const carsDetails = document.getElementById('cars-details');
+
+    if (carsDetails) {
+        carsDetails.open = false;
+    }
+
     loginPage.classList.add('open');
     loginPage.setAttribute('aria-hidden', 'false');
+
+    document.body.classList.add('login-open');
+
+    if (openLoginButton) {
+        openLoginButton.setAttribute('aria-expanded', 'true');
+    }
+
+    const emailInput = document.getElementById('login-email');
+
+    if (emailInput) {
+        setTimeout(() => emailInput.focus(), 200);
+    }
 }
 
 function closeLogin() {
@@ -1182,16 +1219,26 @@ function closeLogin() {
 
     loginPage.classList.remove('open');
     loginPage.setAttribute('aria-hidden', 'true');
+
+    document.body.classList.remove('login-open');
+
+    if (openLoginButton) {
+        openLoginButton.setAttribute('aria-expanded', 'false');
+        openLoginButton.focus();
+    }
 }
 
+// Abre pelo botão Entrar.
 if (openLoginButton) {
     openLoginButton.addEventListener('click', openLogin);
 }
 
+// Fecha pelo botão X.
 if (closeLoginButton) {
     closeLoginButton.addEventListener('click', closeLogin);
 }
 
+// Fecha ao clicar fora do cartão.
 if (loginPage) {
     loginPage.addEventListener('click', (event) => {
         if (event.target === loginPage) {
@@ -1200,9 +1247,23 @@ if (loginPage) {
     });
 }
 
+// Fecha apertando ESC.
+document.addEventListener('keydown', (event) => {
+    if (
+        event.key === 'Escape' &&
+        loginPage &&
+        loginPage.classList.contains('open')
+    ) {
+        closeLogin();
+    }
+});
+
+// Formulário demonstrativo.
 if (loginForm) {
     loginForm.addEventListener('submit', (event) => {
         event.preventDefault();
+
+        if (!loginForm.reportValidity()) return;
 
         const message = document.getElementById('login-message');
 
