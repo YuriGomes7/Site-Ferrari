@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-br">
 
@@ -147,6 +148,14 @@
                         Fale Conosco
                     </button>
                 </li>
+
+                <!-- BOTÃO DE LOGIN -->
+                <li>
+                    <button class="nav-login-button" type="button" id="open-login">
+                        Entrar
+                    </button>
+                </li>
+
             </ul>
         </nav>
     </header>
@@ -360,7 +369,6 @@
                 <p>Uma homenagem àqueles que transformaram velocidade, coragem e paixão em história.</p>
             </div>
 
-            <!-- NIKI LAUDA -->
             <article class="tribute-feature">
                 <div class="tribute-feature-image">
                     <img src="./Imagem/Niki%20Lauda%20Homenagem.png" alt="Retrato de homenagem a Niki Lauda">
@@ -382,7 +390,6 @@
                 </div>
             </article>
 
-            <!-- VÍDEO DE NIKI -->
             <section class="tribute-moment" aria-label="Vídeo histórico de Niki Lauda">
                 <div class="tribute-moment-heading">
                     <span>MEMÓRIA E LEGADO</span>
@@ -465,7 +472,6 @@
                     </div>
                 </article>
 
-                <!-- VÍDEO DE SCHUMACHER -->
                 <section class="tribute-moment" aria-label="Vídeo histórico de Michael Schumacher">
                     <div class="tribute-moment-heading">
                         <span>O REI DA ERA VERMELHA</span>
@@ -637,6 +643,57 @@
 
                 </form>
             </div>
+
+        </div>
+
+    </section>
+
+    <!-- TELA DE LOGIN -->
+    <section class="login-page" id="login-page" aria-hidden="true">
+
+        <div class="login-card">
+
+            <button type="button" class="login-close" id="close-login" aria-label="Fechar login">
+                ×
+            </button>
+
+            <span class="login-eyebrow">YURI GOMES</span>
+
+            <h2>SEJA <em>BEM-VINDO</em></h2>
+
+            <p>Acesse sua área exclusiva.</p>
+
+            <form id="login-form">
+
+                <label for="login-email">E-mail</label>
+                <input
+                    type="email"
+                    id="login-email"
+                    placeholder="Digite seu e-mail"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="login-password">Senha</label>
+                <input
+                    type="password"
+                    id="login-password"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" class="login-submit">
+                    ENTRAR
+                </button>
+
+                <p id="login-message" class="login-message"></p>
+
+            </form>
+
+            <span class="login-footer">
+                YURI GOMES | EXPERIÊNCIA AUTOMOTIVA
+            </span>
 
         </div>
 
