@@ -865,6 +865,39 @@ const tributesPage = document.getElementById('tributes-page');
 const openTributesButton = document.getElementById('open-tributes');
 const closeTributesButton = document.getElementById('close-tributes');
 
+const tributeVideos = document.querySelectorAll('.tribute-moment-video');
+
+// Guarda se o visitante já interagiu com a página.
+let tributeAudioUnlocked = false;
+
+// Tenta iniciar os vídeos com áudio.
+function playTributeVideos() {
+    if (!tributesPage || !tributesPage.classList.contains('open')) return;
+
+    tributeVideos.forEach((video) => {
+        video.volume = 1;
+
+        // O áudio só será liberado se o navegador permitir.
+        video.muted = !tributeAudioUnlocked;
+
+        const playPromise = video.play();
+
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+                // O navegador pode bloquear o áudio automático.
+            });
+        }
+    });
+}
+
+// Para os vídeos ao sair da página de homenagens.
+function pauseTributeVideos() {
+    tributeVideos.forEach((video) => {
+        video.pause();
+    });
+}
+
+// Abre a página de homenagens.
 function openTributes() {
     if (!tributesPage) return;
 
@@ -879,97 +912,103 @@ function openTributes() {
     }
 
     tributesPage.scrollTop = 0;
+
+    // Inicia os vídeos assim que a página de homenagens abre.
+    playTributeVideos();
 }
 
+// Fecha a página de homenagens.
 function closeTributes() {
     if (!tributesPage) return;
 
     tributesPage.classList.remove('open');
     tributesPage.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('tributes-open');
+
+    pauseTributeVideos();
 }
 
+// Botão para abrir homenagens.
 if (openTributesButton) {
-    openTributesButton.addEventListener('click', openTributes);
+    openTributesButton.addEventListener('click', () => {
+        // O clique no botão é uma interação do visitante.
+        tributeAudioUnlocked = true;
+
+        openTributes();
+    });
 }
 
+// Botão para fechar homenagens.
 if (closeTributesButton) {
     closeTributesButton.addEventListener('click', closeTributes);
 }
+
+// Se o visitante interagir com a página enquanto as homenagens
+// estiverem abertas, tenta liberar o áudio dos vídeos.
+document.addEventListener('click', () => {
+    if (!tributesPage || !tributesPage.classList.contains('open')) return;
+
+    tributeAudioUnlocked = true;
+    playTributeVideos();
+});
 
 
 // =====================================================
 // VÍDEOS DO MEMORIAL — LOOP DOS ÚLTIMOS 60 SEGUNDOS
 // =====================================================
 
-(() => {
-    const tributeVideos = document.querySelectorAll('.tribute-moment-video');
+tributeVideos.forEach((video) => {
+    const tailSeconds = Number(video.dataset.tailSeconds) || 60;
 
-    tributeVideos.forEach((video) => {
-        const tailSeconds = Number(video.dataset.tailSeconds) || 60;
+    let clipStart = 0;
+    let configured = false;
+    let seekingToStart = false;
 
-        let clipStart = 0;
-        let configured = false;
-        let seekingToStart = false;
+    const configureVideo = () => {
+        if (configured) return;
 
-        const playVideo = () => {
-            video.muted = true;
+        if (!Number.isFinite(video.duration) || video.duration <= 0) return;
 
-            const playPromise = video.play();
+        configured = true;
+        clipStart = Math.max(0, video.duration - tailSeconds);
 
-            if (playPromise && typeof playPromise.catch === 'function') {
-                playPromise.catch(() => {
-                    // O navegador pode bloquear autoplay até uma interação.
-                });
-            }
-        };
+        seekingToStart = true;
+        video.currentTime = clipStart;
+    };
 
-        const configureVideo = () => {
-            if (configured) return;
-            if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    video.addEventListener('loadedmetadata', configureVideo);
+    video.addEventListener('durationchange', configureVideo);
 
-            configured = true;
-            clipStart = Math.max(0, video.duration - tailSeconds);
+    video.addEventListener('timeupdate', () => {
+        if (!configured || seekingToStart) return;
 
+        if (video.currentTime >= video.duration - 0.20) {
             seekingToStart = true;
             video.currentTime = clipStart;
-        };
-
-        video.addEventListener('loadedmetadata', configureVideo);
-        video.addEventListener('durationchange', configureVideo);
-
-        video.addEventListener('timeupdate', () => {
-            if (!configured || seekingToStart) return;
-
-            if (video.currentTime >= video.duration - 0.20) {
-                seekingToStart = true;
-                video.currentTime = clipStart;
-            }
-        });
-
-        video.addEventListener('seeked', () => {
-            if (!seekingToStart) return;
-
-            seekingToStart = false;
-            playVideo();
-        });
-
-        video.addEventListener('ended', () => {
-            if (!configured) return;
-
-            seekingToStart = true;
-            video.currentTime = clipStart;
-        });
-
-        video.addEventListener('canplay', playVideo);
-
-        if (video.readyState >= 1) {
-            configureVideo();
         }
-
-        playVideo();
     });
-})();
+
+    video.addEventListener('seeked', () => {
+        if (!seekingToStart) return;
+
+        seekingToStart = false;
+
+        if (tributesPage && tributesPage.classList.contains('open')) {
+            playTributeVideos();
+        }
+    });
+
+    video.addEventListener('ended', () => {
+        if (!configured) return;
+
+        seekingToStart = true;
+        video.currentTime = clipStart;
+    });
+
+    if (video.readyState >= 1) {
+        configureVideo();
+    }
+});
 
 
 // =====================================================
