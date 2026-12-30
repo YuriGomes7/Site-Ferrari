@@ -15,6 +15,31 @@
     <link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
     <title>Yuri Gomes | Experiência Automotiva</title>
+
+    <!-- CORREÇÃO DA CAMADA DO LOGIN -->
+    <style>
+        .login-page {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 99999 !important;
+            overflow-y: auto;
+        }
+
+        .login-page.open {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+
+        body.login-open {
+            overflow: hidden !important;
+        }
+
+        .login-card {
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+    </style>
 </head>
 
 <body>
@@ -149,9 +174,13 @@
                     </button>
                 </li>
 
-                <!-- BOTÃO DE LOGIN -->
                 <li>
-                    <button class="nav-login-button" type="button" id="open-login">
+                    <button
+                        class="nav-login-button"
+                        type="button"
+                        id="open-login"
+                        aria-controls="login-page"
+                        aria-expanded="false">
                         Entrar
                     </button>
                 </li>
@@ -649,7 +678,11 @@
     </section>
 
     <!-- TELA DE LOGIN -->
-    <section class="login-page" id="login-page" aria-hidden="true">
+    <section
+        class="login-page"
+        id="login-page"
+        aria-hidden="true"
+        aria-labelledby="login-title">
 
         <div class="login-card">
 
@@ -659,7 +692,7 @@
 
             <span class="login-eyebrow">YURI GOMES</span>
 
-            <h2>SEJA <em>BEM-VINDO</em></h2>
+            <h2 id="login-title">SEJA <em>BEM-VINDO</em></h2>
 
             <p>Acesse sua área exclusiva.</p>
 
@@ -699,6 +732,7 @@
 
     </section>
 
+    <!-- JAVASCRIPT -->
     <script src="./scripts.js"></script>
 
 </body>
