@@ -3989,4 +3989,36 @@ body.contact-open {
     .login-card {
         padding: 42px 25px;
     }
+
+/* CONTROLE DE ROLAGEM DO LOGIN */
+
+body.login-open {
+    overflow: hidden;
+}
+
+.login-page {
+    overflow-y: auto;
+}
+
+.login-card {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.login-card input:focus-visible,
+.login-close:focus-visible,
+.login-submit:focus-visible,
+.nav-login-button:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-card {
+        max-height: calc(100vh - 30px);
+    }
 }
